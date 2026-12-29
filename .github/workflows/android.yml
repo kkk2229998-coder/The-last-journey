@@ -8,9 +8,14 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           export HOME=/root
-          unzip -o night_road_godot.zip
+          test -f game.part08
+          cat game.part* > full.zip
+          unzip -o -q full.zip
+          rm full.zip
           mkdir -p build
           godot --headless --import || true
+          godot --headless --path . --quit-after 300 2>&1 | tee run.log
+          if grep -E "SCRIPT ERROR|Parse Error" run.log; then exit 1; fi
           godot --headless --export-debug "Android" build/game.apk
           test -f build/game.apk
       - uses: actions/upload-artifact@v4
